@@ -364,7 +364,8 @@ into interpretability; see notes/). State at pause:
 
 - **Batch 1 (ablation controls): stopped at reproduction.** The README's "~20%
   top-1 flips at 99% EV in both stages" does not reproduce (8-model means: 27.3%
-  post-hoc, 51.3% intervention mid-depth). README not yet corrected.
+  post-hoc, 51.3% intervention mid-depth). README and main notebook
+  corrected 2026-12-22; the null comparison and other controls have still not run.
 - **Markov entropy-rate corpus: run** on gpt2-small and pythia-160m (L=64, 256).
   Residual entropy anti-correlates with H in middle layers, flips near output.
 - **Phase 1 toy transformers: trained** (k=3 and k=20); the published staged

@@ -49,9 +49,9 @@ Pythia (160M–6.9B) model families using TransformerLens.
    layer; mean over 8 models, range 20–44%) and for 51% in the forward-pass
    intervention experiment (mid-depth layers; range 35–91%).
 
-   *Correction (2026-12-22):* an earlier version of this README, and the text of
-   the main notebook, give "approximately 20%" for both experiments. That figure
-   does not reproduce from the saved results. Whether these rates are unusually
+   *Correction (2026-12-22):* earlier versions of this README and of the main
+   notebook gave "approximately 20%" for both experiments. That figure does not
+   reproduce from the saved results. Whether these rates are unusually
    high is also not yet established: the comparison with random subspaces of the
    same rank has not been run. See `notes/decision_log.md`.
 
