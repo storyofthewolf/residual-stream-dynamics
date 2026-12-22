@@ -44,10 +44,16 @@ Pythia (160M–6.9B) model families using TransformerLens.
 
 3. **Fragility at 99% explained variance**: We decompose the unembedding matrix
    W_U via SVD and ablate the bottom-k subspace components from the residual
-   stream. Next-token predictions are surprisingly sensitive: approximately 20%
-   of prompts change their top-1 predicted token when ablating only the bottom
-   1% of explained variance. This holds in both post-hoc and full intervention
-   experiments.
+   stream. When ablating only the bottom 1% of explained variance, the top-1
+   predicted token changes for 27% of prompts in the post-hoc experiment (final
+   layer; mean over 8 models, range 20–44%) and for 51% in the forward-pass
+   intervention experiment (mid-depth layers; range 35–91%).
+
+   *Correction (2026-12-22):* an earlier version of this README, and the text of
+   the main notebook, give "approximately 20%" for both experiments. That figure
+   does not reproduce from the saved results. Whether these rates are unusually
+   high is also not yet established: the comparison with random subspaces of the
+   same rank has not been run. See `notes/decision_log.md`.
 
 4. **Differential sensitivity**: Base prompts are more stable than contrast
    prompts under ablation of the low-rank complement of W_U. This presents an
