@@ -18,7 +18,7 @@ import logging
 import torch
 import os
 from pathlib import Path
-from typing import Optional, Tuple
+from typing import TYPE_CHECKING, Optional, Tuple
 
 warnings.filterwarnings("ignore", category=UserWarning, module="sae_lens")
 warnings.filterwarnings("ignore", category=DeprecationWarning, module="sae_lens")
@@ -26,7 +26,8 @@ warnings.filterwarnings("ignore", category=UserWarning, module="transformer_lens
 logging.getLogger("transformer_lens").setLevel(logging.ERROR)
 
 from transformer_lens import HookedTransformer
-from sae_lens import SAE
+if TYPE_CHECKING:
+    from sae_lens import SAE
 from huggingface_hub import get_token
 
 # ============================================================================
@@ -155,7 +156,7 @@ def load_model_and_sae(
     device: Optional[str] = None,
     load_sae: bool = False,
     dtype: Optional[str] = None,
-) -> Tuple[HookedTransformer, Optional[SAE], dict]:
+) -> Tuple[HookedTransformer, "Optional[SAE]", dict]:
     """Load a model and optionally an SAE.
 
     Args:
@@ -266,6 +267,7 @@ def load_model_and_sae(
                 
                 # SAELens v6 API: from_pretrained(release, sae_id) -> SAE
                 # sae_id is the hook point path within the release (e.g. "blocks.6.hook_resid_post")
+                from sae_lens import SAE
                 sae = SAE.from_pretrained(
                     release=sae_release,
                     sae_id=hook_name,

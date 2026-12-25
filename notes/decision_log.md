@@ -42,6 +42,94 @@ or regression had been looked at).
   - (b) Not reached (requires model runs, which come after the gate).
   - (c) At EV = 0.99, mean over 8 models: post-hoc final-layer flip 0.273 and intervention mid-depth flip 0.513. Both must lie in [0.15, 0.25]: FAIL (post-hoc is outside by 0.023, intervention by 0.263).
 
+## Batch 1 outcomes (2026-12-25)
+
+Completed on the three verdict models (`gpt2-small`, `gpt2-medium`, `pythia-160m`)
+via `workflows/ablation_controls_analysis.py` (`--stages margins posthoc intervention seedcheck`),
+after README and main notebook flip rates were corrected on 2026-12-22.
+Control outputs saved to `data/ablation_controls/{margins,posthoc_null,intervention_null}_{model}_base_vs_contrast_n50.npz`.
+Bootstrap: B = 10,000, seed 20261102. Nulls: post-hoc N = 100, intervention N = 50.
+
+### Sanity, reproduction (b), and seed checks
+
+| Model | Post-hoc recompute mismatch | Batched preLN vs saved | Post-hoc `k=d_model` flips (real / null, preLN & postLN) | Intervention recompute mismatch | Batched iv vs saved | Iv `k=d_model` flips (real / null) | Seedcheck (post-hoc / iv) |
+|---|---|---|---|---|---|---|---|
+| `gpt2-small` | 0 / 5,400 | 0 | 0 / 0 | 0 / 2,250 | 0 | 0 / 0 | identical / identical |
+| `gpt2-medium` | 0 / 10,800 | 0 | 0 / 0 | 0 / 2,250 | 0 | 0 / 0 | identical / identical |
+| `pythia-160m` | 1 / 5,400 | 1 | 0 / 0 | 0 / 2,250 | 0 | 0 / 0 | identical / identical |
+
+All checks pass (`pythia-160m` post-hoc mismatch is 0.02%, 1 cell).
+
+### Primary fragility readout (post-hoc, final layer, EV = 0.99, `preLN` and `postLN`)
+
+`preLN` and `postLN` produced identical flip rates, null quantiles, and energy removed on all three models.
+
+| Model | k | Obs flip | Null median [q05, q95] | Pct | One-sided p | E_rem (real / null med) | Verdict |
+|---|---|---|---|---|---|---|---|
+| `gpt2-small` | 726 | 0.200 | 0.520 [0.400, 0.620] | 0.000 | 1.0000 | 0.8870 / 0.0553 | **dies** |
+| `gpt2-medium` | 972 | 0.200 | 0.380 [0.280, 0.481] | 0.000 | 1.0000 | 0.9073 / 0.0496 | **dies** |
+| `pythia-160m` | 738 | 0.300 | 0.520 [0.399, 0.661] | 0.000 | 1.0000 | 0.0084 / 0.0378 | **dies** |
+
+**Overall fragility verdict (#20): `dies`** (3/3 models `dies`). At the final layer, ablating the bottom 1% W_U complement causes *fewer* top-1 flips than every random rank-`k` orthonormal draw.
+
+### Context: intervention null at subset layers (EV = 0.99, N = 50, not used for primary verdict)
+
+| Model | Layer (frac depth) | Obs flip | Null median [q05, q95] | One-sided p | Label |
+|---|---|---|---|---|---|
+| `gpt2-small` | 0 (0.00) | 0.140 | 0.060 [0.020, 0.100] | 0.0196 | survives |
+| `gpt2-small` | 3 (0.25) | 0.760 | 0.100 [0.060, 0.160] | 0.0196 | survives |
+| `gpt2-small` | 6 (0.50) | 0.560 | 0.160 [0.089, 0.271] | 0.0196 | survives |
+| `gpt2-small` | 8 (0.67) | 0.520 | 0.180 [0.100, 0.280] | 0.0196 | survives |
+| `gpt2-small` | 11 (0.92) | 0.600 | 0.340 [0.240, 0.460] | 0.0196 | survives |
+| `gpt2-medium` | 0 (0.00) | 0.100 | 0.060 [0.020, 0.120] | 0.2549 | weakened |
+| `gpt2-medium` | 6 (0.25) | 0.640 | 0.160 [0.080, 0.231] | 0.0196 | survives |
+| `gpt2-medium` | 12 (0.50) | 0.440 | 0.140 [0.060, 0.220] | 0.0196 | survives |
+| `gpt2-medium` | 17 (0.71) | 0.400 | 0.160 [0.100, 0.240] | 0.0196 | survives |
+| `gpt2-medium` | 23 (0.96) | 0.440 | 0.300 [0.220, 0.411] | 0.0588 | survives |
+| `pythia-160m` | 0 (0.00) | 0.240 | 0.200 [0.120, 0.271] | 0.2745 | weakened |
+| `pythia-160m` | 3 (0.25) | 0.240 | 0.200 [0.140, 0.280] | 0.4118 | weakened |
+| `pythia-160m` | 6 (0.50) | 0.480 | 0.280 [0.220, 0.360] | 0.0196 | survives |
+| `pythia-160m` | 8 (0.67) | 0.580 | 0.310 [0.200, 0.391] | 0.0196 | survives |
+| `pythia-160m` | 11 (0.92) | 0.360 | 0.490 [0.389, 0.620] | 1.0000 | dies |
+
+Note: forward-pass intervention exceeds the random-subspace null at mid-depth layers in all three models, and at the final layer on `gpt2-small` and `gpt2-medium` (but not `pythia-160m`, where it falls below the null).
+
+### Primary differential readout (post-hoc, final layer, EV = 0.99, `preLN`; `contrast − base`)
+
+| Model | Base / Contrast flip | Mean diff [95% CI] | Cohen's d_z | Median gap (base / contrast) | Margin-adj `role_contrast` [95% CI] | `margin_z` [95% CI] | Conv (frac) | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| `gpt2-small` | 0.240 / 0.160 | −0.080 [−0.320, +0.120] | −0.140 | 0.637 / 0.484 | −0.664 [−2.571, +1.031] | −0.309 [−1.968, +0.465] | True (0.985) | **dies** |
+| `gpt2-medium` | 0.200 / 0.200 | +0.000 [−0.240, +0.240] | 0.000 | 0.955 / 0.642 | −0.316 [−2.110, +1.534] | −0.915 [−2.674, −0.106] | True (0.992) | **dies** |
+| `pythia-160m` | 0.280 / 0.320 | +0.040 [−0.200, +0.280] | 0.065 | 0.614 / 0.429 | −0.106 [−1.458, +1.258] | −1.261 [−4.149, −0.475] | True (1.000) | **weakened** |
+
+`postLN` differential numbers and verdicts are identical on all three models.
+
+**Overall differential verdict (#20): `dies`** (2/3 `dies`, 1/3 `weakened`).
+
+#### Margin-tercile flip rates (`preLN`, EV = 0.99, final layer)
+
+- `gpt2-small`: T0 base 0.300 (n=10) / contrast 0.000 (n=7); T1 base 0.250 (n=4) / contrast 0.167 (n=12); T2 base 0.182 (n=11) / contrast 0.333 (n=6).
+- `gpt2-medium`: T0 base 0.250 (n=8) / contrast 0.111 (n=9); T1 base 0.500 (n=6) / contrast 0.200 (n=10); T2 base 0.000 (n=11) / contrast 0.333 (n=6).
+- `pythia-160m`: T0 base 0.571 (n=7) / contrast 0.500 (n=10); T1 base 0.250 (n=8) / contrast 0.125 (n=8); T2 base 0.100 (n=10) / contrast 0.286 (n=7).
+
+### Secondary differential readout (#21; late-layer intervention, unadjusted, not used for verdict)
+
+Averaged over EV ∈ {95%, 99%, 99.9%} and layers with `L / n_layers ≥ 0.75` (`contrast_flip − base_flip`):
+
+| Model | EV ks | Late layers | Base / Contrast flip | Mean diff [95% CI] | Cohen's d_z |
+|---|---|---|---|---|---|
+| `gpt2-small` | [648, 726, 751] | [9, 10, 11] | 0.351 / 0.667 | +0.316 [+0.120, +0.502] | 0.630 |
+| `gpt2-medium` | [869, 972, 1007] | [18, 19, 20, 21, 22, 23] | 0.260 / 0.602 | +0.342 [+0.144, +0.522] | 0.691 |
+| `pythia-160m` | [654, 738, 763] | [9, 10, 11] | 0.396 / 0.551 | +0.156 [+0.013, +0.293] | 0.414 |
+
+All three unadjusted CIs lie strictly > 0. This secondary readout is not margin-adjusted and does not separate structure from the abstract-noun confound in `base_vs_contrast_n50.json`.
+
+### Project closure (2026-12-25)
+
+Batch 1 controls complete. Under the pre-registered criteria, both primary claims
+(`fragility` and `differential` at final-layer post-hoc EV = 0.99) **die**.
+Project marked concluded.
+
 # Markov entropy-rate corpus (2026-11-02, before any model was run on it)
 
 M1. **Dial.** P(λ) = (1−λ)Π + λU with Π a random single 20-cycle; λ solved by bisection so the row entropy equals the target H. Reason: every row has the same entropy and P is doubly stochastic, so the entropy rate is exactly h(λ) and the stationary (word-frequency) distribution is uniform at every H — only sequential structure varies.

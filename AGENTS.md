@@ -356,27 +356,34 @@ is not argument-parsing or I/O belongs in a compute module.
 
 ## Next steps
 
-### Session handoff — PROJECT PAUSED (2026-11-03)
+### Session handoff — PROJECT CONCLUDED (2026-12-25)
 
-The author paused the project. Goal when it resumes: a finishable piece of work
-ending in a public write-up aimed at the interpretability community (career move
-into interpretability; see notes/). State at pause:
+The author closed out the project with Option 1 (pre-registered Batch 1
+ablation controls) before moving on to post-training representational change
+and reasoning-geometry work on newer local models.
 
-- **Batch 1 (ablation controls): stopped at reproduction.** The README's "~20%
-  top-1 flips at 99% EV in both stages" does not reproduce (8-model means: 27.3%
-  post-hoc, 51.3% intervention mid-depth). README and main notebook
-  corrected 2026-12-22; the null comparison and other controls have still not run.
+- **Batch 1 (ablation controls): COMPLETE.** Run on `gpt2-small`, `gpt2-medium`,
+  and `pythia-160m` (`workflows/ablation_controls_analysis.py`); all `k=d_model`
+  sanity checks (0 flips) and bitwise seedchecks passed (`pythia-160m` had 1/5,400
+  post-hoc recompute mismatch, 0.02%).
+  - **Primary fragility verdict** (post-hoc final layer, EV = 0.99, pre-LN):
+    **`dies`** (3/3 `dies`; observed 0.200/0.200/0.300 vs. random-subspace null
+    medians 0.520/0.380/0.520, `p = 1.000`). `postLN` identical.
+  - **Primary differential verdict** (post-hoc final layer, EV = 0.99, pre-LN,
+    `contrast − base`): **`dies`** (`gpt2-small` dies, `gpt2-medium` dies,
+    `pythia-160m` weakened; margin-adjusted `role_contrast` negative with CIs
+    spanning zero in all three models).
+  - **Secondary context (not used for verdicts):** mid-depth forward-pass
+    intervention exceeds the random null (`p = 0.0196`), and unadjusted
+    late-layer intervention `contrast − base` (EV ∈ {95%, 99%, 99.9%},
+    `L/n_layers ≥ 0.75`) is positive in all three models (`+0.316`, `+0.342`,
+    `+0.156`).
 - **Markov entropy-rate corpus: run** on gpt2-small and pythia-160m (L=64, 256).
   Residual entropy anti-correlates with H in middle layers, flips near output.
 - **Phase 1 toy transformers: trained** (k=3 and k=20); the published staged
-  learning and statistical-induction head are reproduced. Open anomaly: layer 1's
-  induction score rises before layer 0's previous-token head forms.
-- **Next, by the author's own hand:** `notebooks/toy_induction_guided.ipynb` — a
-  guided activation-patching investigation of that anomaly. It is deliberately
-  saved WITHOUT outputs and without conclusions; do not run it and report its
-  results unless the author asks. Its tools (`src/toy_patching_compute.py`) were
-  checked against the model's own computation.
-- Every design decision and outcome: `notes/decision_log.md`.
+  learning and statistical-induction head are reproduced. Open anomaly left
+  unrun: `notebooks/toy_induction_guided.ipynb` (do not run unless asked).
+- Full design decisions and Batch 1 tables: `notes/decision_log.md`.
 
 ### Earlier handoff (2026-08-17)
 

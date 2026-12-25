@@ -66,6 +66,36 @@ confound controls is now available (see **Corpus** below) but the analyses have
 not yet been re-run against it. See the notebook for full discussion and
 `FutureWork.md` for ongoing directions.
 
+## Batch 1 statistical controls & project status (2026-12-25)
+
+**Project status: concluded.** The pre-registered Batch 1 controls
+(`notes/decision_log.md`) were run on `gpt2-small`, `gpt2-medium`, and
+`pythia-160m` against the `base_vs_contrast_n50.json` corpus (post-hoc null
+`N = 100`, intervention null `N = 50`, pair-bootstrap `B = 10,000`).
+
+- **Fragility claim (primary readout: final-layer post-hoc, EV = 0.99, pre-LN):
+  `dies` (3/3 models).** Observed flip rates fall below *every* random
+  orthonormal subspace draw of the same rank (`p = 1.000`):
+  `gpt2-small` 0.200 vs. null median 0.520, `gpt2-medium` 0.200 vs. 0.380,
+  `pythia-160m` 0.300 vs. 0.520. (`postLN` is identical.) Notably, the bottom
+  1% of `W_U` explained variance removes ~89–91% of final residual-stream energy
+  in GPT-2 (vs. ~5% random) yet 0.84% in `pythia-160m` (vs. 3.8% random).
+- **Differential claim (primary readout: final-layer post-hoc, EV = 0.99,
+  pre-LN, `contrast − base`): `dies` (2/3 `dies`, 1/3 `weakened`).** Unadjusted
+  paired differences span zero (`gpt2-small` −0.080, `gpt2-medium` 0.000,
+  `pythia-160m` +0.040), and margin-adjusted logistic coefficients for
+  `role_contrast` are negative with CIs spanning zero in all three models.
+- **Secondary context (not used for verdicts):** Forward-pass intervention at
+  mid-depth layers (`L/n_layers` ≈ 0.50–0.71) *does* flip more tokens than the
+  random-subspace null (`p = 0.0196` in all three models), and the unadjusted
+  late-layer intervention difference (`contrast − base`, EV ∈ {95%, 99%, 99.9%},
+  `L/n_layers ≥ 0.75`) is positive in all three models (`+0.316`, `+0.342`,
+  `+0.156`, 95% CIs > 0), though unadjusted for output margin or lexical
+  confounds.
+
+All sanity checks (`k = d_model` zero flips, bitwise seed reproduction) passed.
+Full tables are recorded in `notes/decision_log.md`.
+
 ## Environment
 
 Python 3.11, with dependencies from `requirements.txt`:
